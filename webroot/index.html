@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0b">
+<script>try{var s=localStorage.getItem("bootanim_skin");if(s)document.documentElement.dataset.skin=s;var t=localStorage.getItem("bootanim_style");if(t)document.documentElement.dataset.style=t;var z=localStorage.getItem("bootanim_size");if(z)document.documentElement.dataset.size=z;if(localStorage.getItem("bootanim_motion")==="1")document.documentElement.dataset.motion="on"}catch(e){}</script>
+<title>Bootdeck</title>
+<style>
+:root{
+  color-scheme:dark;
+  --text:#f4f4f6;--muted:#9b9ba4;--accent:#f4f4f6;
+  --btn:#f4f4f6;--btn-text:#0b0b0d;
+  --ok:#62d29a;--err:#f47a89;--warn:#e8b95a;
+  --tint1:#8c8c98;--tint2:#4a4a54;
+  --bg:#0a0a0b;
+  --glass:rgba(255,255,255,.05);--glass-dense:rgba(22,22,25,.66);
+  --stroke:rgba(255,255,255,.08);--stroke-top:rgba(255,255,255,.18);
+  --hair:rgba(255,255,255,.07);--sel:rgba(255,255,255,.1);--chip:rgba(255,255,255,.06);
+  --shadow:rgba(0,0,0,.35);--scrim:rgba(0,0,0,.55);--prose:#bdbdc4;--foot:#6f6f78;
+  --warn-text:#f1d595;--solid:#18181b;--solid-dense:#131315;--screen-edge:rgba(255,255,255,.12);--outline:rgba(255,255,255,.24);--rs:1;--cols:3;--pw:56%;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-size=large]{--cols:2;--pw:64%}
+html[data-size=small]{--cols:4;--pw:64%}
+html[data-skin=graphite]{--bg:#131315;--muted:#a3a3ac;--tint1:#a0a0ab;--tint2:#55555f;--glass:rgba(255,255,255,.07);--glass-dense:rgba(38,38,43,.7);--solid:#222226;--solid-dense:#1d1d21}
+html[data-skin=light]{color-scheme:light;--bg:#ececee;--text:#141416;--muted:#6b6b74;--accent:#141416;--btn:#141416;--btn-text:#fff;
+  --ok:#1b8f5a;--err:#cf3a52;--warn:#a86d0f;--tint1:#ffffff;--tint2:#c4c4cb;
+  --glass:rgba(255,255,255,.6);--glass-dense:rgba(255,255,255,.78);--stroke:rgba(0,0,0,.07);--stroke-top:rgba(255,255,255,.95);
+  --hair:rgba(0,0,0,.08);--sel:rgba(255,255,255,.95);--chip:rgba(0,0,0,.05);--shadow:rgba(0,0,0,.1);--scrim:rgba(20,20,24,.35);
+  --prose:#4a4a52;--foot:#8a8a92;--warn-text:#8a5a00;--solid:#f7f7f8;--solid-dense:#fff;--screen-edge:rgba(0,0,0,.2);--outline:rgba(0,0,0,.26)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;padding:max(14px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));
+  min-height:100vh;color:var(--text);font:15px/1.5 var(--font)}
+.wrap{max-width:520px;margin:0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* backdrop */
+.bg{position:fixed;inset:0;z-index:-1;background:var(--bg);overflow:hidden}
+.orb{position:absolute;border-radius:50%;transition:background 1.2s}
+.o1{width:520px;height:520px;top:-200px;left:-180px;background:radial-gradient(circle,var(--tint1),transparent 68%);opacity:.22}
+.o2{width:480px;height:480px;bottom:-200px;right:-200px;background:radial-gradient(circle,var(--tint2),transparent 70%);opacity:.5}
+html[data-motion=on] .o1{animation:d1 28s ease-in-out infinite alternate}
+html[data-motion=on] .o2{animation:d2 34s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(90px,120px)}}
+@keyframes d2{to{transform:translate(-80px,-110px)}}
+
+/* glass */
+.glass{background:var(--glass);border:1px solid var(--stroke);border-top-color:var(--stroke-top);
+  box-shadow:0 8px 32px var(--shadow);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%)}
+.glass.dense{background:var(--glass-dense)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:var(--solid)}.glass.dense{background:var(--solid-dense)}}
+
+/* header + tabs */
+.top{position:sticky;top:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-radius:calc(18px*var(--rs));margin-bottom:14px}
+.top h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.top p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;font-size:12px;
+  color:var(--muted);background:var(--chip);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok{color:var(--text)}.pill.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.err{color:var(--text)}.pill.err i{background:var(--err)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:calc(14px*var(--rs));margin-bottom:22px}
+.tab{appearance:none;border:0;border-radius:calc(10px*var(--rs));padding:9px;background:none;color:var(--muted);font:600 14px var(--font);cursor:pointer;transition:background .2s,color .2s}
+.tab[aria-selected=true]{background:var(--sel);color:var(--text)}
+.page{display:none}.page.active{display:block}
+
+/* content */
+section{margin-bottom:26px}
+h2{margin:0 0 4px;font-size:15px;font-weight:650}
+.hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+dl{margin:0}
+.list{border-radius:calc(14px*var(--rs))}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:13px 16px;font-size:14px}
+.row+.row{border-top:1px solid var(--hair)}
+.row dt{color:var(--muted);flex-shrink:0}
+.row dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.v.ok{color:var(--ok)}.v.err{color:var(--err)}.v.warn{color:var(--warn)}
+
+.tiles{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:10px}
+.tile{appearance:none;display:block;width:100%;position:relative;text-align:center;padding:8px;border-radius:calc(16px*var(--rs));color:var(--text);font:inherit;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.tile[aria-checked=true]{border-color:var(--accent);background:var(--sel);
+  box-shadow:0 0 0 1px var(--accent),0 0 28px -4px var(--tint1),0 8px 32px rgba(0,0,0,.3)}
+.screen{position:relative;width:var(--pw);aspect-ratio:1280/2772;margin:0 auto 8px;border-radius:calc(13px*var(--rs));background:#000;
+  border:3px solid var(--screen-edge);display:grid;place-items:center;overflow:hidden}
+.screen b{font-size:15px;letter-spacing:.14em;font-weight:600;color:var(--muted);margin-right:-.14em}
+.screen.has b{display:none}
+.thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.thumb.on{opacity:1}
+.t-name{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-desc{display:none;margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+html[data-size=large] .t-desc{display:block}
+.badge{position:absolute;top:6px;right:6px;display:none;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:var(--bg)}
+.badge svg{width:11px;height:11px}
+.tile.current .badge{display:grid}
+
+.btn{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;
+  border:1px solid transparent;border-radius:calc(12px*var(--rs));background:var(--btn);
+  color:var(--btn-text);font:600 14px var(--font);text-decoration:none;cursor:pointer;transition:opacity .2s,transform .1s;
+  box-shadow:0 6px 18px -10px rgba(0,0,0,.55)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--chip);color:var(--text);border-color:var(--stroke-top);box-shadow:none}
+.btn.warn{background:rgba(232,185,90,.16);border-color:rgba(232,185,90,.4);color:var(--warn-text);box-shadow:none}
+.actions{display:grid;gap:10px;margin-top:14px}
+.actions.two{grid-template-columns:1fr 1fr}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.banner{display:none;margin-top:14px;padding:14px;border-radius:calc(14px*var(--rs));border-color:rgba(232,185,90,.35)}
+.banner.show{display:block}
+.banner p{margin:0 0 10px;font-size:13px;color:var(--warn-text)}
+
+details{border-radius:calc(14px*var(--rs))}
+summary{padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+#log{margin:0;padding:0 16px 12px;max-height:180px;overflow:auto;color:var(--muted);font:12px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.linkbtn{appearance:none;background:none;border:0;padding:0 16px 14px;color:var(--accent);font:600 12px var(--font);cursor:pointer}
+
+.dev{display:flex;align-items:center;gap:14px;padding:16px;border-radius:calc(16px*var(--rs))}
+.avatar{position:relative;width:56px;height:56px;border-radius:calc(15px*var(--rs));overflow:hidden;flex-shrink:0;display:grid;place-items:center;
+  background:var(--chip);font-weight:700;font-size:22px;color:var(--accent)}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dev strong{display:block;font-size:16px}.dev span{color:var(--muted);font-size:13px}
+.prose{margin:14px 2px 0;color:var(--prose);font-size:13px;line-height:1.7}.prose p{margin:0 0 10px}
+.foot{margin-top:30px;text-align:center;color:var(--foot);font-size:12px}
+
+.empty{grid-column:1/-1;margin:0}
+.skipped{margin:12px 2px 0;color:var(--warn)}
+.logbar{display:flex;gap:18px}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,12px);
+  padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.skins{display:flex;flex-wrap:wrap;gap:16px;padding:18px;border-radius:calc(14px*var(--rs))}
+.sw{appearance:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--stroke-top);padding:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--c1),var(--c2));transition:box-shadow .15s}
+.sw[aria-checked=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.skin-name{margin:10px 2px 0}
+
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:calc(14px*var(--rs));margin-top:12px}
+.seg .tab{padding:9px 4px;font-size:13px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg .tab[aria-checked=true]{background:var(--sel);color:var(--text)}
+
+/* flat: solid surfaces, no blur */
+html[data-style=flat] .bg .orb{display:none}
+html[data-style=flat] .glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:var(--hair)}
+html[data-style=flat] .glass.dense{background:var(--solid-dense)}
+html[data-style=flat] .tile[aria-checked=true]{border-color:var(--accent);background:var(--sel);box-shadow:0 0 0 1px var(--accent)}
+html[data-style=flat] .btn:not(.ghost):not(.warn):not(.danger),html[data-style=sharp] .btn:not(.ghost):not(.warn):not(.danger){background:var(--btn);box-shadow:none}
+/* sharp: square corners, thin outlines */
+html[data-style=sharp]{--rs:.18}
+html[data-style=sharp] .glass{box-shadow:none;border-color:var(--outline)}
+html[data-style=sharp] .tile[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+html[data-style=sharp] .pill,html[data-style=sharp] .badge,html[data-style=sharp] .toast{border-radius:3px}
+/* compact: tighter spacing, smaller text */
+html[data-style=compact] body{font-size:13.5px;line-height:1.4}
+html[data-style=compact] section{margin-bottom:16px}
+html[data-style=compact] .top{padding:8px 14px;margin-bottom:10px}
+html[data-style=compact] .top h1{font-size:15px}
+html[data-style=compact] .tabs{margin-bottom:14px}
+html[data-style=compact] .tab{padding:7px}
+html[data-style=compact] .row{padding:8px 14px;font-size:13px}
+html[data-style=compact] .hint{margin-bottom:9px;font-size:12px}
+html[data-style=compact] .tile{padding:6px}
+html[data-style=compact] .screen{margin-bottom:6px}
+html[data-style=compact] .btn{padding:10px 14px;font-size:13px}
+html[data-style=compact] .actions{margin-top:10px;gap:8px}
+html[data-style=compact] .skins{padding:12px;gap:12px}
+html[data-style=compact] summary{padding:10px 14px}
+
+.panel{padding:0 16px 16px}
+.field{display:block;margin:0 0 12px}
+.field span{display:block;margin-bottom:6px;font-size:13px;color:var(--muted)}
+input[type=text]{width:100%;padding:12px 14px;border-radius:calc(12px*var(--rs));border:1px solid var(--stroke-top);
+  background:var(--chip);color:var(--text);font:14px var(--font)}
+input[type=text]::placeholder{color:var(--muted);opacity:.7}
+.btn.danger{background:rgba(244,122,137,.14);border-color:rgba(244,122,137,.45);color:var(--err);box-shadow:none}
+.sep{border:0;border-top:1px solid var(--hair);margin:18px 0}
+
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin-top:12px;
+  border-radius:calc(14px*var(--rs));cursor:pointer;font-size:14px;font-weight:600}
+.toggle small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:400}
+.toggle input{appearance:none;flex-shrink:0;position:relative;width:46px;height:28px;margin:0;border-radius:99px;
+  background:var(--chip);border:1px solid var(--stroke-top);transition:background .2s;cursor:pointer}
+.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .2s,background .2s}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{transform:translateX(18px);background:var(--bg)}
+
+/* confirm sheet */
+.scrim{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;
+  padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom));background:var(--scrim)}
+.scrim.show{display:flex}
+.sheet{width:100%;max-width:520px;padding:20px;border-radius:calc(22px*var(--rs));animation:up .22s ease-out}
+.sheet h3{margin:0 0 6px;font-size:17px}.sheet p{margin:0;color:var(--muted);font-size:14px}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media (max-width:340px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="wrap">
+
+<header class="top glass">
+  <div><h1>Bootdeck</h1><p id="subtitle">Boot animation manager</p></div>
+  <span class="pill" id="pill"><i></i><span id="pillText">Checking</span></span>
+</header>
+
+<div class="tabs glass" role="tablist">
+  <button class="tab" role="tab" id="moduleNav" aria-selected="true" onclick="showPage('module')">Themes</button>
+  <button class="tab" role="tab" id="settingsNav" aria-selected="false" onclick="showPage('settings')">Settings</button>
+  <button class="tab" role="tab" id="aboutNav" aria-selected="false" onclick="showPage('about')">About</button>
+</div>
+
+<main id="modulePage" class="page active">
+  <section>
+    <h2>Status</h2>
+    <p class="hint">Connection to the module on this device.</p>
+    <dl class="list glass dense">
+      <div class="row"><dt>Root access</dt><dd class="v" id="bridgeStatus">Checking…</dd></div>
+      <div class="row"><dt>Module</dt><dd class="v" id="moduleStatus">Checking…</dd></div>
+      <div class="row"><dt>Active theme</dt><dd class="v" id="activeTheme">Unknown</dd></div>
+    </dl>
+    <div class="actions"><button class="btn ghost" id="refreshButton" onclick="syncState()">Refresh status</button></div>
+  </section>
+
+  <section>
+    <h2>Theme</h2>
+    <p class="hint">Pick an animation, then apply it. Any folder added to the module's themes directory shows up here.</p>
+    <div class="tiles" id="tiles" role="radiogroup" aria-label="Boot animation theme"></div>
+    <p class="hint skipped" id="skipped" hidden></p>
+    <div class="actions"><button class="btn" id="applyButton" onclick="confirmApply()" disabled>Select a theme</button></div>
+    <div class="banner glass" id="rebootBanner">
+      <p><strong>Restart to finish.</strong> The new animation plays on the next boot.</p>
+      <button class="btn warn" onclick="confirmReboot()">Restart now</button>
+    </div>
+  </section>
+
+  <section>
+    <details class="glass dense" id="manage">
+      <summary>Add or remove themes</summary>
+      <div class="panel">
+        <p class="hint">Import a bootanimation.zip from your phone's storage. It is checked before it is added.</p>
+        <label class="field"><span>Zip file path</span>
+          <input id="impPath" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="/sdcard/Download/my_theme.zip"></label>
+        <label class="field"><span>Theme name (optional)</span>
+          <input id="impName" type="text" maxlength="40" autocomplete="off" placeholder="My theme"></label>
+        <div class="actions"><button class="btn" id="importButton" onclick="importTheme()">Import theme</button></div>
+        <hr class="sep">
+        <p class="hint">Remove the selected theme from the module to make it smaller.</p>
+        <div class="actions"><button class="btn danger" id="deleteButton" onclick="confirmDelete()" disabled>Select a theme</button></div>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<main id="settingsPage" class="page">
+  <section>
+    <h2>Appearance</h2>
+    <p class="hint">Saved on this device.</p>
+    <div class="skins glass dense" id="skins" role="radiogroup" aria-label="Color"></div>
+    <div class="seg glass dense" id="styles" role="radiogroup" aria-label="Interface style"></div>
+    <p class="hint" style="margin:16px 2px 6px">Theme size</p>
+    <div class="seg three glass dense" id="sizes" role="radiogroup" aria-label="Theme size"></div>
+    <label class="toggle glass dense" for="motion">
+      <span>Animated background<small>Slow moving light behind the page. Uses more battery.</small></span>
+      <input type="checkbox" id="motion" role="switch">
+    </label>
+    <p class="hint skin-name" id="skinName"></p>
+  </section>
+
+  <section>
+    <details class="glass dense">
+      <summary>Activity log</summary>
+      <pre id="log">WebUI initialized.</pre>
+      <div class="logbar"><button class="linkbtn" onclick="copyLog()">Copy log</button><button class="linkbtn" onclick="clearLog()">Clear log</button></div>
+    </details>
+  </section>
+</main>
+
+<main id="aboutPage" class="page">
+  <section>
+    <div class="dev glass">
+      <div class="avatar">S
+        <img src="https://avatars.githubusercontent.com/u/289365632?v=4" alt=""
+             onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./avatar.png'}else{this.remove()}">
+      </div>
+      <div><strong>Soe1hom-arch</strong><span>Independent Android developer</span></div>
+    </div>
+    <div class="prose"><p>Builds Android tools and open-source projects focused on customization, firmware utilities, and system software. Bootdeck is an independent boot animation manager for rooted Android devices.</p></div>
+    <div class="actions">
+      <a class="btn" href="https://github.com/soe1hom-arch" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        View GitHub profile
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Module</h2>
+    <dl class="list glass dense" style="margin-top:12px">
+      <div class="row"><dt>Name</dt><dd id="aboutModuleName">Loading…</dd></div>
+      <div class="row"><dt>ID</dt><dd id="aboutModuleId">Loading…</dd></div>
+      <div class="row"><dt>Version</dt><dd id="aboutModuleVersion">Loading…</dd></div>
+      <div class="row"><dt>Version code</dt><dd id="aboutVersionCode">Loading…</dd></div>
+      <div class="row"><dt>WebUI version</dt><dd>1.8.0</dd></div>
+      <div class="row"><dt>Type</dt><dd>Systemless, root required</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Device</h2>
+    <dl class="list glass dense" style="margin-top:12px">
+      <div class="row"><dt>Model</dt><dd id="deviceModel">Loading…</dd></div>
+      <div class="row"><dt>Codename</dt><dd id="deviceCodename">Loading…</dd></div>
+      <div class="row"><dt>Manufacturer</dt><dd id="deviceManufacturer">Loading…</dd></div>
+      <div class="row"><dt>Android</dt><dd id="androidVersion">Loading…</dd></div>
+      <div class="row"><dt>SDK</dt><dd id="androidSDK">Loading…</dd></div>
+      <div class="row"><dt>Architecture</dt><dd id="deviceArch">Loading…</dd></div>
+    </dl>
+    <div class="actions"><button class="btn ghost" onclick="copyDeviceInfo()">Copy device info</button></div>
+  </section>
+
+  <section>
+    <h2>Disclaimer</h2>
+    <div class="prose">
+      <p>This module replaces the system boot animation through a systemless root module. Use it at your own risk.</p>
+      <p>The developer is not responsible for bootloops, system corruption, data loss, or other damage caused by improper installation or use. Keep a working backup before you modify system components.</p>
+    </div>
+  </section>
+</main>
+
+<div class="foot">Developed by Soe1hom-arch</div>
+</div>
+
+<div class="toast glass" id="toast" role="status"></div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()">
+  <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()">
+    <h3 id="sheetTitle"></h3>
+    <p id="sheetBody"></p>
+    <div class="actions two" id="sheetActions">
+      <button class="btn ghost" id="sheetCancel" onclick="closeSheet()">Cancel</button>
+      <button class="btn" id="sheetOk"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- configuration ---------- */
+const MODULE_ID = "bootdeck"; // must match id= in module.prop
+const MOD_DIR = "/data/adb/modules/" + MODULE_ID;
+const TARGET = MOD_DIR + "/system/product/media/bootanimation.zip";
+const THEMES_DIR = MOD_DIR + "/themes";
+const ID_RE = /^[\p{L}\p{N}][\p{L}\p{N} ._()+,&'-]*$/u;
+// DOM ids must stay simple even when a folder name has spaces or symbols
+const domKey = (id) => id.replace(/[^A-Za-z0-9_-]/g, (c) => "_" + c.charCodeAt(0).toString(16));
+const KNOWN = {
+  onyx: { name: "ONYX Dark Purple", desc: "AMOLED black with a dark purple identity." },
+  google: { name: "Google Edition", desc: "Google-inspired animation with four-color dots." }
+};
+let themes = {};
+const themeName = (id) => (themes[id] ? themes[id].name : id);
+const themePath = (id) => THEMES_DIR + "/" + id + "/bootanimation.zip";
+const prettify = (id) => id.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const CHECK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+let busy = false;
+let lastTheme = "unknown";
+let choice = null;
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- appearance ---------- */
+const SKINS = [
+  { id: "black", name: "Black", c1: "#2a2a2e", c2: "#050506", bg: "#0a0a0b" },
+  { id: "graphite", name: "Graphite", c1: "#6a6a73", c2: "#2a2a2f", bg: "#131315" },
+  { id: "light", name: "Light", c1: "#ffffff", c2: "#d2d2d8", bg: "#ececee" }
+];
+
+const STYLES = [
+  { id: "glass", name: "Glass", desc: "Frosted surfaces with a soft glow." },
+  { id: "flat", name: "Flat", desc: "Solid surfaces with no blur. Lightest on older phones." },
+  { id: "compact", name: "Compact", desc: "Tighter spacing and smaller text." },
+  { id: "sharp", name: "Sharp", desc: "Square corners and thin outlines." }
+];
+
+function describe() {
+  const d = document.documentElement.dataset;
+  const k = SKINS.find((x) => x.id === d.skin) || SKINS[0];
+  const st = STYLES.find((x) => x.id === d.style) || STYLES[0];
+  $("skinName").textContent = k.name + " · " + st.name + ". " + st.desc;
+}
+
+function applySkin(id, save) {
+  const k = SKINS.find((x) => x.id === id) || SKINS[0];
+  document.documentElement.dataset.skin = k.id;
+  document.querySelector('meta[name="theme-color"]').content = k.bg;
+  document.querySelector('meta[name="color-scheme"]').content = k.id === "light" ? "light" : "dark";
+  document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === k.id));
+  describe();
+  if (save) { try { localStorage.setItem("bootanim_skin", k.id); } catch (_) { /* storage unavailable */ } }
+}
+
+function renderSkins() {
+  const box = $("skins");
+  SKINS.forEach((k) => {
+    const b = document.createElement("button");
+    b.className = "sw";
+    b.dataset.id = k.id;
+    b.title = k.name;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-label", k.name);
+    b.setAttribute("aria-checked", "false");
+    b.style.setProperty("--c1", k.c1);
+    b.style.setProperty("--c2", k.c2);
+    b.onclick = () => applySkin(k.id, true);
+    box.appendChild(b);
+  });
+  let saved = "black";
+  try { saved = localStorage.getItem("bootanim_skin") || "black"; } catch (_) { /* ignore */ }
+  applySkin(saved, false);
+}
+
+function applyStyle(id, save) {
+  const st = STYLES.find((x) => x.id === id) || STYLES[0];
+  document.documentElement.dataset.style = st.id;
+  document.querySelectorAll("#styles .tab").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === st.id));
+  describe();
+  if (save) { try { localStorage.setItem("bootanim_style", st.id); } catch (_) { /* storage unavailable */ } }
+}
+
+function renderStyles() {
+  const box = $("styles");
+  STYLES.forEach((st) => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.dataset.id = st.id;
+    b.textContent = st.name;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.onclick = () => applyStyle(st.id, true);
+    box.appendChild(b);
+  });
+  let saved = "glass";
+  try { saved = localStorage.getItem("bootanim_style") || "glass"; } catch (_) { /* ignore */ }
+  applyStyle(saved, false);
+}
+
+const SIZES = [
+  { id: "large", name: "Large" },
+  { id: "medium", name: "Medium" },
+  { id: "small", name: "Small" }
+];
+
+function applySize(id, save) {
+  const z = SIZES.find((x) => x.id === id) || SIZES[1];
+  document.documentElement.dataset.size = z.id;
+  document.querySelectorAll("#sizes .tab").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === z.id));
+  if (save) { try { localStorage.setItem("bootanim_size", z.id); } catch (_) { /* storage unavailable */ } }
+}
+
+function renderSizes() {
+  const box = $("sizes");
+  SIZES.forEach((z) => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.dataset.id = z.id;
+    b.textContent = z.name;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.onclick = () => applySize(z.id, true);
+    box.appendChild(b);
+  });
+  let saved = "medium";
+  try { saved = localStorage.getItem("bootanim_size") || "medium"; } catch (_) { /* ignore */ }
+  applySize(saved, false);
+}
+
+/* ---------- navigation ---------- */
+function showPage(page) {
+  ["module", "settings", "about"].forEach((p) => {
+    $(p + "Page").classList.toggle("active", p === page);
+    $(p + "Nav").setAttribute("aria-selected", p === page);
+  });
+  window.scrollTo({ top: 0 });
+  if (page === "about") loadAboutInformation();
+}
+
+/* ---------- confirm sheet ---------- */
+function ask(title, body, label, action, single) {
+  $("sheetTitle").textContent = title;
+  $("sheetBody").textContent = body;
+  $("sheetCancel").style.display = single ? "none" : "";
+  $("sheetActions").classList.toggle("two", !single);
+  const ok = $("sheetOk");
+  ok.textContent = label;
+  ok.onclick = () => { closeSheet(); action(); };
+  $("scrim").classList.add("show");
+  ok.focus();
+}
+function closeSheet() { $("scrim").classList.remove("show"); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+/* ---------- log ---------- */
+function log(message) {
+  const el = $("log");
+  el.textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\n" + el.textContent;
+}
+function clearLog() { $("log").textContent = "Log cleared."; }
+
+/* ---------- root bridge ---------- */
+function getBridge() {
+  if (window.ksu && typeof window.ksu.exec === "function") return window.ksu;
+  if (window.kernelsu && typeof window.kernelsu.exec === "function") return window.kernelsu;
+  return null;
+}
+
+function execRoot(command) {
+  return new Promise((resolve, reject) => {
+    const bridge = getBridge();
+    if (!bridge) { reject(new Error("Root WebUI bridge unavailable.")); return; }
+
+    const cb = "bootanim_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    let done = false;
+
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      delete window[cb];
+      reject(new Error("Root command timed out."));
+    }, 20000);
+
+    window[cb] = (code, stdout, stderr) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      delete window[cb];
+      if (Number(code) === 0) resolve(stdout || "OK");
+      else reject(new Error(stderr || stdout || "Root command failed."));
+    };
+
+    try {
+      bridge.exec(command, "{}", cb);
+    } catch (error) {
+      clearTimeout(timer);
+      done = true;
+      delete window[cb];
+      reject(error);
+    }
+  });
+}
+
+/* ---------- UI helpers ---------- */
+function setInfo(id, value) {
+  const el = $(id);
+  if (el) el.textContent = value || "Unknown";
+}
+
+function setStatus(id, value, type) {
+  const el = $(id);
+  el.textContent = value;
+  el.className = "v" + (type ? " " + type : "");
+}
+
+function setPill(text, type) {
+  $("pillText").textContent = text;
+  $("pill").className = "pill" + (type ? " " + type : "");
+}
+
+function updateDelete() {
+  const b = $("deleteButton");
+  if (!choice) { b.textContent = "Select a theme"; b.disabled = true; return; }
+  b.textContent = "Delete " + themeName(choice);
+  b.disabled = busy;
+}
+
+function updateApply() {
+  updateDelete();
+  const btn = $("applyButton");
+  if (!choice) { btn.textContent = "Select a theme"; btn.disabled = true; return; }
+  if (choice === lastTheme) { btn.textContent = themeName(choice) + " is in use"; btn.disabled = true; return; }
+  btn.textContent = "Apply " + themeName(choice);
+  btn.disabled = busy;
+}
+
+function renderTiles() {
+  const box = $("tiles");
+  box.textContent = "";
+  const ids = Object.keys(themes);
+  if (!ids.length) {
+    const p = document.createElement("p");
+    p.className = "hint empty";
+    p.textContent = "Themes appear here once the module is detected.";
+    box.appendChild(p);
+    return;
+  }
+  ids.forEach((id) => {
+    const t = themes[id];
+    const b = document.createElement("button");
+    b.className = "tile glass";
+    b.title = t.name;
+    b.id = "tile-" + domKey(id);
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.onclick = () => choose(id);
+
+    const scr = document.createElement("div");
+    scr.className = "screen";
+    const m = document.createElement("b");
+    m.textContent = t.name.slice(0, 2).toUpperCase();
+    const img = document.createElement("img");
+    img.className = "thumb";
+    img.id = "thumb-" + domKey(id);
+    img.alt = "";
+    scr.append(m, img);
+
+    const n = document.createElement("span");
+    n.className = "t-name";
+    n.textContent = t.name;
+    const bd = document.createElement("span");
+    bd.className = "badge";
+    bd.innerHTML = CHECK;
+    bd.title = "In use";
+    bd.setAttribute("aria-label", "In use");
+    const d = document.createElement("p");
+    d.className = "t-desc";
+    d.textContent = t.desc;
+
+    b.append(scr, n, bd, d);
+    box.appendChild(b);
+  });
+}
+
+function setThemeDisplay() {
+  Object.keys(themes).forEach((id) => {
+    const card = $("tile-" + domKey(id));
+    if (!card) return;
+    card.setAttribute("aria-checked", choice === id);
+    card.classList.toggle("current", lastTheme === id);
+  });
+}
+
+function choose(name) {
+  if (busy) return;
+  choice = name;
+  setThemeDisplay();
+  updateApply();
+}
+
+function setBusy(value) {
+  busy = value;
+  $("refreshButton").disabled = value;
+  $("importButton").disabled = value;
+  updateApply();
+}
+
+function setUnknown(moduleText, themeText, pillText) {
+  lastTheme = "unknown";
+  themes = {};
+  choice = null;
+  renderTiles();
+  setStatus("moduleStatus", moduleText, "err");
+  setStatus("activeTheme", themeText, "err");
+  setPill(pillText, "err");
+  setThemeDisplay();
+  updateApply();
+}
+
+/* ---------- about ---------- */
+const ABOUT_IDS = ["aboutModuleName", "aboutModuleId", "aboutModuleVersion", "aboutVersionCode",
+  "deviceModel", "deviceCodename", "deviceManufacturer", "androidVersion", "androidSDK", "deviceArch"];
+
+async function loadAboutInformation() {
+  if (!getBridge()) {
+    ABOUT_IDS.forEach((id) => setInfo(id, "Unavailable"));
+    setInfo("aboutModuleId", MODULE_ID);
+    return;
+  }
+
+  const command = [
+    'echo "MODULE_INFO_START"',
+    'if [ -f "' + MOD_DIR + '/module.prop" ]; then cat "' + MOD_DIR + '/module.prop"; else echo MODULE_PROP_MISSING; fi',
+    'echo "MODULE_INFO_END"',
+    'echo "DEVICE_MODEL=$(getprop ro.product.model)"',
+    'echo "DEVICE_CODENAME=$(getprop ro.product.device)"',
+    'echo "DEVICE_MANUFACTURER=$(getprop ro.product.manufacturer)"',
+    'echo "ANDROID_VERSION=$(getprop ro.build.version.release)"',
+    'echo "ANDROID_SDK=$(getprop ro.build.version.sdk)"',
+    'echo "DEVICE_ARCH=$(getprop ro.product.cpu.abi)"'
+  ].join("; ");
+
+  try {
+    const output = await execRoot(command);
+    const p = {};
+    output.split(/\r?\n/).forEach((line) => {
+      const i = line.indexOf("=");
+      if (i > 0) p[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    });
+
+    setInfo("aboutModuleName", p.name);
+    setInfo("aboutModuleId", p.id || MODULE_ID);
+    setInfo("aboutModuleVersion", p.version || "Not specified");
+    setInfo("aboutVersionCode", p.versionCode || "Not specified");
+    setInfo("deviceModel", p.DEVICE_MODEL);
+    setInfo("deviceCodename", p.DEVICE_CODENAME);
+    setInfo("deviceManufacturer", p.DEVICE_MANUFACTURER);
+    setInfo("androidVersion", p.ANDROID_VERSION);
+    setInfo("androidSDK", p.ANDROID_SDK);
+    setInfo("deviceArch", p.DEVICE_ARCH);
+  } catch (error) {
+    log("About information error: " + error.message);
+    ABOUT_IDS.forEach((id) => setInfo(id, "Unable to read"));
+    setInfo("aboutModuleId", MODULE_ID);
+  }
+}
+
+/* ---------- status check ---------- */
+async function syncState() {
+  if (busy) return;
+
+  if (!getBridge()) {
+    setStatus("bridgeStatus", "Unavailable", "err");
+    setUnknown("Unknown", "Unknown", "No root access");
+    log("Root WebUI bridge was not detected.");
+    return;
+  }
+
+  setStatus("bridgeStatus", "Connected", "ok");
+
+  try {
+    const command = `
+if [ ! -d "${MOD_DIR}" ]; then echo MODULE_MISSING; exit 0; fi
+if [ -f "${MOD_DIR}/disable" ]; then echo MODULE_DISABLED; exit 0; fi
+echo MODULE_OK
+if [ -s "${TARGET}" ]; then echo "CURRENT=$(sha256sum "${TARGET}" | cut -d " " -f 1)"; else echo "CURRENT="; fi
+for d in "${THEMES_DIR}"/*/; do
+  id=$(basename "$d"); f="$d/bootanimation.zip"
+  [ -s "$f" ] || continue
+  n=""; ds=""
+  if [ -f "$d/theme.prop" ]; then
+    n=$(grep -m1 '^name=' "$d/theme.prop" | cut -d= -f2-)
+    ds=$(grep -m1 '^description=' "$d/theme.prop" | cut -d= -f2-)
+  fi
+  echo "THEME=$id|$(sha256sum "$f" | cut -d " " -f 1)|$n|$ds"
+done`;
+
+    const output = await execRoot(command);
+
+    if (output.includes("MODULE_MISSING")) return setUnknown("Not installed", "Unknown", "Module missing");
+    if (output.includes("MODULE_DISABLED")) return setUnknown("Disabled", "Unknown", "Module disabled");
+
+    const lines = output.split(/\r?\n/);
+    const current = (lines.find((l) => l.startsWith("CURRENT=")) || "").slice(8).trim();
+    const found = {};
+    const skipped = [];
+
+    lines.filter((l) => l.startsWith("THEME=")).forEach((l) => {
+      const [id, sha, name, ...rest] = l.slice(6).split("|");
+      if (!ID_RE.test(id) || !sha) { skipped.push(id); return; }
+      const k = KNOWN[id] || {};
+      found[id] = {
+        sha: sha.trim(),
+        name: (name || "").trim() || k.name || prettify(id),
+        desc: rest.join("|").trim() || k.desc || "Custom theme from the themes folder."
+      };
+    });
+
+    const note = $("skipped");
+    if (skipped.length) {
+      note.hidden = false;
+      note.textContent = skipped.length + " folder(s) in themes/ were skipped because of unsupported names or an unreadable file.";
+      log("Skipped: " + skipped.join(", "));
+    } else {
+      note.hidden = true;
+    }
+    if (!Object.keys(found).length) return setUnknown("Incomplete", "No themes found", "Needs attention");
+
+    const rank = (id) => ({ onyx: 0, google: 1 }[id] ?? 2);
+    themes = {};
+    Object.keys(found)
+      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+      .forEach((id) => { themes[id] = found[id]; });
+
+    setStatus("moduleStatus", "Installed", "ok");
+    setPill("Ready", "ok");
+
+    const match = current ? Object.keys(themes).find((id) => themes[id].sha === current) : "";
+    if (match) {
+      lastTheme = match;
+      setStatus("activeTheme", themeName(match), "ok");
+    } else {
+      lastTheme = "unknown";
+      setStatus("activeTheme", current ? "Custom file" : "None applied", "warn");
+    }
+
+    if (!choice || !themes[choice]) choice = lastTheme === "unknown" ? null : lastTheme;
+    renderTiles();
+    setThemeDisplay();
+    updateApply();
+    log("Module status refreshed (" + Object.keys(themes).length + " themes).");
+    loadPreviews();
+  } catch (error) {
+    setUnknown("Check failed", "Unknown", "Check failed");
+    log("Status error: " + error.message);
+  }
+}
+
+/* ---------- apply theme ---------- */
+async function confirmApply() {
+  if (!choice || busy) return;
+  const name = choice;
+  setBusy(true);
+  $("applyButton").innerHTML = '<span class="spin"></span> Checking…';
+  let check;
+  try { check = await checkZip(themePath(name)); } finally { setBusy(false); }
+  if (check.error) {
+    log("Check failed: " + check.error);
+    notice("This theme can't be applied", check.error);
+    return;
+  }
+  let body = "The animation is replaced in the module now and plays after your next restart.";
+  if (check.warn) body += " " + check.warn;
+  ask("Apply " + themeName(name) + "?", body, "Apply", () => applyTheme(name));
+}
+
+async function applyTheme(name) {
+  if (busy) return;
+
+  if (!Object.prototype.hasOwnProperty.call(themes, name)) { log("Invalid theme selection."); return; }
+  if (!getBridge()) { log("Cannot apply theme: root bridge unavailable."); return; }
+  if (lastTheme === name) { log("This theme is already stored in the module."); return; }
+
+  setBusy(true);
+  $("applyButton").innerHTML = '<span class="spin"></span> Applying…';
+  let ok = false;
+
+  try {
+    log("Validating " + name.toUpperCase() + " theme...");
+    const source = themePath(name);
+
+    const command = [
+      'set -e',
+      'test -d "' + MOD_DIR + '"',
+      'test ! -f "' + MOD_DIR + '/disable"',
+      'test -s "' + source + '"',
+      'mkdir -p "' + MOD_DIR + '/system/product/media"',
+      'unzip -t "' + source + '" >/dev/null',
+      'cp "' + source + '" "' + TARGET + '.tmp"',
+      'chmod 0644 "' + TARGET + '.tmp"',
+      'unzip -t "' + TARGET + '.tmp" >/dev/null',
+      'mv -f "' + TARGET + '.tmp" "' + TARGET + '"',
+      'sync',
+      'echo THEME_APPLIED'
+    ].join("; ");
+
+    const result = await execRoot(command);
+    if (!result.includes("THEME_APPLIED")) throw new Error("Theme replacement was not confirmed.");
+
+    ok = true;
+    lastTheme = name;
+    $("rebootBanner").classList.add("show");
+    log(name.toUpperCase() + " theme applied successfully.");
+    log("Reboot required to apply the new bootanimation.");
+  } catch (error) {
+    log("Apply failed: " + error.message);
+    try { await execRoot('rm -f "' + TARGET + '.tmp"'); } catch (_) { /* best effort */ }
+  } finally {
+    setBusy(false);
+    await syncState();
+    if (ok) $("applyButton").innerHTML = CHECK + " Applied";
+  }
+}
+
+/* ---------- copy ---------- */
+function toast(message) {
+  const t = $("toast");
+  t.textContent = message;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+async function copyText(text, label) {
+  try {
+    if (!(navigator.clipboard && window.isSecureContext)) throw new Error("fallback");
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (__) { /* ignore */ }
+    ta.remove();
+    if (!ok) { toast("Copy failed"); log("Copy failed: clipboard unavailable."); return; }
+  }
+  toast(label + " copied");
+}
+
+function copyLog() {
+  const text = $("log").textContent.trim().split("\n").reverse().join("\n");
+  copyText(text, "Log");
+}
+
+async function copyDeviceInfo() {
+  if ($("deviceModel").textContent === "Loading…") await loadAboutInformation();
+  const g = (id) => $(id).textContent;
+  const text = [
+    "Bootdeck WebUI 1.8.0",
+    "Module: " + g("aboutModuleName") + " (" + g("aboutModuleId") + ")",
+    "Module version: " + g("aboutModuleVersion") + " (code " + g("aboutVersionCode") + ")",
+    "Active theme: " + g("activeTheme"),
+    "Device: " + g("deviceModel") + " / " + g("deviceCodename") + " / " + g("deviceManufacturer"),
+    "Android: " + g("androidVersion") + " (SDK " + g("androidSDK") + ")",
+    "Architecture: " + g("deviceArch")
+  ].join("\n");
+  copyText(text, "Device info");
+}
+
+/* ---------- check, import, delete ---------- */
+const validateCmd = (src) => `
+src="${src}"
+t=/data/local/tmp/bootanim_check
+rm -rf "$t"; mkdir -p "$t"
+if [ ! -s "$src" ]; then echo "CHECK_ERR=The file was not found or is empty."; exit 0; fi
+if ! unzip -t "$src" >/dev/null 2>&1; then echo "CHECK_ERR=This is not a valid zip file."; exit 0; fi
+unzip -o -q "$src" desc.txt -d "$t" >/dev/null 2>&1
+if [ ! -s "$t/desc.txt" ]; then echo "CHECK_ERR=desc.txt is missing at the top level of the zip."; rm -rf "$t"; exit 0; fi
+m=$(od -An -tu1 -j8 -N2 "$src" 2>/dev/null | tr -d ' ')
+if [ -n "$m" ] && [ "$m" != "00" ]; then echo "CHECK_ERR=The zip is compressed. A boot animation must be zipped with no compression (store)."; rm -rf "$t"; exit 0; fi
+if ! unzip -l "$src" 2>/dev/null | grep -qi "[.]png"; then echo "CHECK_ERR=No PNG frames were found in the zip."; rm -rf "$t"; exit 0; fi
+read w h f < "$t/desc.txt"
+dev=$(wm size 2>/dev/null | grep -o "[0-9]*x[0-9]*" | tail -n 1)
+rm -rf "$t"
+echo "CHECK_DIMS=$w""x""$h"
+echo "CHECK_DEV=$dev"
+echo CHECK_OK`;
+
+const NAME_RE = /^[\p{L}\p{N} ._()+-]{1,40}$/u;
+const notice = (title, body) => ask(title, body, "OK", () => {}, true);
+
+function field(out, key) {
+  const l = out.split(/\r?\n/).find((x) => x.startsWith(key + "="));
+  return l ? l.slice(key.length + 1).trim() : "";
+}
+
+function dimsWarning(dims, dev) {
+  if (dims && dev && dims !== dev) {
+    return "Heads up: this animation is " + dims + " but your screen is " + dev + ", so it may look off-center or cropped.";
+  }
+  return "";
+}
+
+async function checkZip(path) {
+  try {
+    const out = await execRoot(validateCmd(path));
+    const error = field(out, "CHECK_ERR");
+    if (error) return { error };
+    if (!out.includes("CHECK_OK")) return { error: "The file could not be checked." };
+    return { warn: dimsWarning(field(out, "CHECK_DIMS"), field(out, "CHECK_DEV")) };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
+async function importTheme() {
+  if (busy) return;
+  if (!getBridge()) { notice("Root access needed", "Open this page from your root manager to import themes."); return; }
+
+  const src = $("impPath").value.trim();
+  const rawName = $("impName").value.trim();
+
+  if (!/^\/[A-Za-z0-9._\/ @()+,~-]+$/.test(src) || /(^|\/)\.\.(\/|$)/.test(src)) {
+    notice("Check the path", "Enter the full path to the zip, starting with /, for example /sdcard/Download/my_theme.zip. Quotes and other special characters are not supported.");
+    return;
+  }
+  if (rawName && !NAME_RE.test(rawName)) {
+    notice("Check the name", "Use up to 40 letters, numbers, spaces or . _ - ( ) + only.");
+    return;
+  }
+
+  const base = src.split("/").pop().replace(/\.zip$/i, "");
+  const id = (rawName || base).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32);
+  if (!id) { notice("Check the name", "Enter a theme name with at least one letter or number from A to Z."); return; }
+  if (themes[id]) { notice("Name already used", "A theme with that name exists. Enter a different name."); return; }
+
+  const dir = THEMES_DIR + "/" + id;
+  const prop = rawName ? 'printf "name=%s\\n" "' + rawName + '" > "' + dir + '/theme.prop"' : ":";
+  const tail = [
+    '[ -d "' + MOD_DIR + '" ] || { echo "CHECK_ERR=The module folder was not found."; exit 0; }',
+    'if [ -e "' + dir + '" ]; then echo "CHECK_ERR=A theme with that name already exists."; exit 0; fi',
+    'mkdir -p "' + dir + '"',
+    'if cp "$src" "' + dir + '/bootanimation.zip.tmp" && chmod 0644 "' + dir + '/bootanimation.zip.tmp" && mv -f "' + dir + '/bootanimation.zip.tmp" "' + dir + '/bootanimation.zip"; then',
+    "  " + prop,
+    "  sync; echo THEME_IMPORTED",
+    "else",
+    '  rm -rf "' + dir + '"; echo "CHECK_ERR=Copying the file failed."',
+    "fi"
+  ].join("\n");
+
+  const btn = $("importButton");
+  setBusy(true);
+  btn.innerHTML = '<span class="spin"></span> Importing…';
+  let ok = false;
+  let warn = "";
+
+  try {
+    log("Importing " + src + " as " + id + "...");
+    const out = await execRoot(validateCmd(src) + "\n" + tail);
+    const error = field(out, "CHECK_ERR");
+    if (error) throw new Error(error);
+    if (!out.includes("THEME_IMPORTED")) throw new Error("The import was not confirmed.");
+    ok = true;
+    warn = dimsWarning(field(out, "CHECK_DIMS"), field(out, "CHECK_DEV"));
+    log("Imported theme: " + id + ".");
+  } catch (error) {
+    log("Import failed: " + error.message);
+    notice("Import failed", error.message);
+  } finally {
+    btn.textContent = "Import theme";
+    setBusy(false);
+  }
+
+  if (ok) {
+    $("impPath").value = "";
+    $("impName").value = "";
+    await syncState();
+    if (themes[id]) { choice = id; setThemeDisplay(); updateApply(); }
+    if (warn) notice("Imported with a warning", warn); else toast("Theme imported");
+  }
+}
+
+function confirmDelete() {
+  if (!choice || busy) return;
+  const id = choice;
+  const inUse = lastTheme === id;
+  ask("Delete " + themeName(id) + "?",
+      "This removes the theme folder from the module." + (inUse ? " The animation that is applied now stays active until you apply another one." : ""),
+      "Delete", () => deleteTheme(id));
+}
+
+async function deleteTheme(id) {
+  if (busy || !ID_RE.test(id) || !themes[id]) return;
+  const name = themeName(id);
+  const dir = THEMES_DIR + "/" + id;
+  setBusy(true);
+  try {
+    const out = await execRoot('test -d "' + dir + '" && rm -rf "' + dir + '" && echo THEME_DELETED');
+    if (!out.includes("THEME_DELETED")) throw new Error("The removal was not confirmed.");
+    log("Deleted theme: " + name + ".");
+    if (choice === id) choice = null;
+    toast("Theme deleted");
+  } catch (error) {
+    log("Delete failed: " + error.message);
+    notice("Delete failed", error.message);
+  } finally {
+    setBusy(false);
+    await syncState();
+  }
+}
+
+/* ---------- real previews ---------- */
+const previewCmd = (src) => `
+src="${src}"
+t=/data/local/tmp/bootanim_prev
+rm -rf "$t"; mkdir -p "$t"
+unzip -o -q "$src" desc.txt -d "$t" >/dev/null 2>&1
+part=$(grep -E "^[pc] " "$t/desc.txt" 2>/dev/null | tail -n 1 | tr -d "\\r" | cut -d " " -f 4)
+all=$(unzip -l "$src" 2>/dev/null | grep -o "[^ ]*[.]png" | sort)
+list=$(echo "$all" | grep "^$part/" 2>/dev/null)
+[ -n "$list" ] || list="$all"
+n=$(echo "$list" | wc -l)
+i=$(( (n + 1) / 2 ))
+f=$(echo "$list" | sed -n "$i"p)
+[ -n "$f" ] || { rm -rf "$t"; exit 0; }
+unzip -o -q "$src" "$f" -d "$t" >/dev/null 2>&1
+file="$t/$f"
+if [ -s "$file" ] && [ "$(wc -c < "$file")" -le 3500000 ]; then echo PREVIEW_B64; base64 "$file"; fi
+rm -rf "$t"`;
+
+const THUMB_PREFIX = "bootanim_thumb_";
+const thumbs = {};
+let previewRun = 0;
+
+function shrink(src) {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () => {
+      const W = 220;
+      let cur = im, cw = im.naturalWidth, ch = im.naturalHeight;
+      if (!cw || !ch) { resolve(""); return; }
+      while (cw / 2 > W) {
+        const c = document.createElement("canvas");
+        cw = Math.round(cw / 2); ch = Math.round(ch / 2);
+        c.width = cw; c.height = ch;
+        c.getContext("2d").drawImage(cur, 0, 0, cw, ch);
+        cur = c;
+      }
+      const h = Math.round(W * ch / cw);
+      const out = document.createElement("canvas");
+      out.width = W; out.height = h;
+      out.getContext("2d").drawImage(cur, 0, 0, W, h);
+      resolve(out.toDataURL("image/jpeg", 0.85));
+    };
+    im.onerror = () => resolve("");
+    im.src = src;
+  });
+}
+
+async function fetchThumb(id) {
+  try {
+    const out = await execRoot(previewCmd(themePath(id)));
+    const i = out.indexOf("PREVIEW_B64");
+    if (i < 0) return "";
+    const b64 = out.slice(i + 11).replace(/\s+/g, "");
+    if (b64.length < 100) return "";
+    return await shrink("data:image/png;base64," + b64);
+  } catch (_) {
+    return "";
+  }
+}
+
+function showThumb(img, url) {
+  img.onload = () => { img.classList.add("on"); img.parentNode.classList.add("has"); };
+  img.src = url;
+}
+
+async function loadPreviews() {
+  const run = ++previewRun;
+  const live = new Set();
+  for (const id of Object.keys(themes)) {
+    if (run !== previewRun || !getBridge()) return;
+    const sha = themes[id].sha;
+    const key = THUMB_PREFIX + sha;
+    live.add(key);
+    let url = thumbs[sha];
+    if (!url) { try { url = localStorage.getItem(key) || ""; } catch (_) { url = ""; } }
+    if (!url) {
+      url = await fetchThumb(id);
+      if (url) { try { localStorage.setItem(key, url); } catch (_) { /* storage full */ } }
+    }
+    if (!url) continue;
+    thumbs[sha] = url;
+    const img = $("thumb-" + domKey(id));
+    if (img && run === previewRun) showThumb(img, url);
+  }
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(THUMB_PREFIX) && !live.has(k))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch (_) { /* ignore */ }
+}
+
+/* ---------- motion ---------- */
+function applyMotion(on, save) {
+  if (on) document.documentElement.dataset.motion = "on";
+  else delete document.documentElement.dataset.motion;
+  $("motion").checked = on;
+  if (save) { try { localStorage.setItem("bootanim_motion", on ? "1" : "0"); } catch (_) { /* ignore */ } }
+}
+
+function renderMotion() {
+  let on = false;
+  try { on = localStorage.getItem("bootanim_motion") === "1"; } catch (_) { /* ignore */ }
+  $("motion").onchange = (e) => applyMotion(e.target.checked, true);
+  applyMotion(on, false);
+}
+
+/* ---------- header ---------- */
+async function loadHeader() {
+  if (!getBridge()) return;
+  try {
+    const out = await execRoot(`
+echo "M=$(getprop ro.product.model)"
+echo "S=$(wm size 2>/dev/null | grep -o "[0-9]*x[0-9]*" | tail -n 1)"`);
+    const model = field(out, "M");
+    const size = field(out, "S").replace("x", " × ");
+    const text = [model, size].filter(Boolean).join(" · ");
+    if (text) $("subtitle").textContent = text;
+  } catch (_) { /* keep the default subtitle */ }
+}
+
+/* ---------- restart ---------- */
+function confirmReboot() {
+  ask("Restart your phone?", "Save your work first. The device reboots right away.", "Restart", async () => {
+    log("Restarting device...");
+    try { await execRoot("sync; svc power reboot || reboot"); }
+    catch (error) { log("Restart failed: " + error.message); }
+  });
+}
+
+/* ---------- init ---------- */
+window.addEventListener("load", () => {
+  log("Bootdeck WebUI loaded.");
+  renderSkins();
+  renderStyles();
+  renderSizes();
+  renderMotion();
+  renderTiles();
+  syncState();
+  loadHeader();
+});
+</script>
+</body>
+</html>
