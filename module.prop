@@ -1,0 +1,7 @@
+id=bootdeck
+name=Bootdeck – Boot Animation Manager
+version=v1.0
+versionCode=1
+author=Soe1hom-arch
+description=Manage and switch boot animations without reinstalling. Tested on POCO F7.
+updateJson=https://raw.githubusercontent.com/soe1hom-arch/bootdeck/main/update.json
