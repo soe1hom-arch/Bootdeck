@@ -1,1 +1,62 @@
-.
+OS generated files
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+IDE and editor
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+Temporary files
+
+*.tmp
+*.temp
+*.bak
+*.log
+*.old
+*.orig
+
+Backup archives
+
+*.zip.bak
+*.tar
+*.tar.gz
+
+Build and distribution
+
+build/
+dist/
+out/
+release/
+*.apk
+*.ap_
+
+Local development
+
+.env
+.env.*
+!.env.example
+local.properties
+
+Temporary theme files
+
+themes/.temp/
+themes/.cache/
+
+Generated preview files
+
+*.preview.png
+*.thumbnail.png
+
+GitHub Actions local files
+
+.act/
+
+Keep empty directories
+
+!themes/.gitkeep
