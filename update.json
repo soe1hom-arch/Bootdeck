@@ -1,1 +1,6 @@
-.
+{
+  "version": "v1.0",
+  "versionCode": 1,
+  "zipUrl": "https://github.com/soe1hom-arch/Bootdeck/releases/download/v1.0/PocoF7_Bootanim_v1.0.zip",
+  "changelog": "https://raw.githubusercontent.com/soe1hom-arch/Bootdeck/main/README.md"
+}
